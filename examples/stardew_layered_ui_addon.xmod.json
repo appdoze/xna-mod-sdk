@@ -1,0 +1,61 @@
+{
+  "$schema": "../schema/xmod.schema.json",
+  "schema_version": 1,
+  "id": "sdv.layered-ui-addon",
+  "name": "Stardew Layered Content Pack Addon",
+  "version": "1.0.0",
+  "author": "community",
+  "game": "stardew",
+  "description": "Cooperating Content-Patcher-style addon that depends on sdv.custom-achievements-pack, layers a second achievement cleanly onto Data/Achievements.xnb, and customizes Strings/UI.xnb with i18n support.",
+  "load_order": 20,
+  "dependencies": [
+    {
+      "id": "sdv.custom-achievements-pack",
+      "min_version": "1.0.0",
+      "optional": false
+    }
+  ],
+  "update_keys": [
+    "GitHub:appdoze/xna-mod-sdk"
+  ],
+  "i18n": {
+    "en": {
+      "ach2_title": "Layered Patcher",
+      "ach2_desc": "Merged multiple .xmod.json packs into one XNB with zero conflicts!",
+      "bundle_label": "Community Center Bundles (Modded):"
+    },
+    "es": {
+      "ach2_title": "Parcheador en Capas",
+      "ach2_desc": "Combinaste varios paquetes .xmod.json en un solo XNB sin conflictos!",
+      "bundle_label": "Lotes del Centro Civico (Modded):"
+    },
+    "ja": {
+      "ach2_title": "Layered Patcher JP",
+      "ach2_desc": "Multiple .xmod.json packs merged cleanly!",
+      "bundle_label": "Community Center Bundles (Modded JP):"
+    }
+  },
+  "config": [
+    {
+      "key": "ui_prefix",
+      "label": "UI Label Prefix",
+      "description": "Prepended to custom UI strings.",
+      "kind": "string",
+      "default": "[XNA-SDK]"
+    }
+  ],
+  "xnb_patches": [
+    {
+      "asset_path": "Data/Achievements.xnb",
+      "dict_set": {
+        "901": "{{i18n.ach2_title}}^{{i18n.ach2_desc}}^true^-1^9"
+      }
+    },
+    {
+      "asset_path": "Strings/UI.xnb",
+      "dict_set": {
+        "AGO_CCB": "{{config.ui_prefix}} {{i18n.bundle_label}}"
+      }
+    }
+  ]
+}

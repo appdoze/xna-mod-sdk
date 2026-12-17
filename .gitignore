@@ -1,0 +1,28 @@
+# Rust build outputs
+/target/
+**/*.rs.bk
+*.pdb
+*.exe
+*.dll
+
+# .NET tool build outputs (scoped to tools/ so src/bin/ is never ignored)
+tools/**/bin/
+tools/**/obj/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Never commit copyrighted Terraria / Stardew Valley game files, assets, or player saves
+*.xnb
+*.plr
+*.wld
+*.sav
+*.bak
+*.bak2
+SaveGameInfo
+
+# Local state & OS artifacts
+.env
+.DS_Store
+Thumbs.db

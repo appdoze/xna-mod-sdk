@@ -1,0 +1,58 @@
+{
+  "$schema": "../schema/xmod.schema.json",
+  "schema_version": 1,
+  "id": "sdv.wallet-unlocker",
+  "name": "Stardew Master Wallet Unlocker",
+  "version": "1.0.0",
+  "author": "community",
+  "game": "stardew",
+  "description": "Unlocks all key Stardew Valley wallet abilities (Key to the Town, Skull Key, Rusty Key, Club Card, Special Charm, Dwarvish Translation Guide & Magnifying Glass) on any save.",
+  "load_order": 15,
+  "update_keys": [
+    "GitHub:appdoze/xna-mod-sdk"
+  ],
+  "il_patches": [
+    {
+      "site_name": "TownKeyUnlock",
+      "type_name": "StardewValley.Farmer",
+      "method_name": "get_HasTownKey",
+      "op": { "kind": "return_bool", "value": true }
+    },
+    {
+      "site_name": "SkullKeyUnlock",
+      "type_name": "StardewValley.Farmer",
+      "method_name": "get_hasSkullKey",
+      "op": { "kind": "return_bool", "value": true }
+    },
+    {
+      "site_name": "RustyKeyUnlock",
+      "type_name": "StardewValley.Farmer",
+      "method_name": "get_hasRustyKey",
+      "op": { "kind": "return_bool", "value": true }
+    },
+    {
+      "site_name": "ClubCardUnlock",
+      "type_name": "StardewValley.Farmer",
+      "method_name": "get_hasClubCard",
+      "op": { "kind": "return_bool", "value": true }
+    },
+    {
+      "site_name": "SpecialCharmUnlock",
+      "type_name": "StardewValley.Farmer",
+      "method_name": "get_hasSpecialCharm",
+      "op": { "kind": "return_bool", "value": true }
+    },
+    {
+      "site_name": "DwarvishUnlock",
+      "type_name": "StardewValley.Farmer",
+      "method_name": "get_canUnderstandDwarves",
+      "op": { "kind": "return_bool", "value": true }
+    },
+    {
+      "site_name": "MagnifyingGlassUnlock",
+      "type_name": "StardewValley.Farmer",
+      "method_name": "get_hasMagnifyingGlass",
+      "op": { "kind": "return_bool", "value": true }
+    }
+  ]
+}

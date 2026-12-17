@@ -1,0 +1,41 @@
+{
+  "$schema": "../schema/xmod.schema.json",
+  "schema_version": 1,
+  "id": "sdv.custom-achievements-pack",
+  "name": "Stardew Custom Achievements Pack",
+  "version": "1.0.0",
+  "author": "community",
+  "game": "stardew",
+  "description": "Demonstrates layered Content-Patcher-style XNB v5 dictionary editing, i18n localization, and configurable stamina override for Stardew Valley.",
+  "load_order": 10,
+  "update_keys": [
+    "GitHub:appdoze/xna-mod-sdk"
+  ],
+  "i18n": {
+    "en": {
+      "ach_title": "Rust Modder",
+      "ach_desc": "Patched Stardew Valley with pure zero-unsafe Rust!"
+    },
+    "es": {
+      "ach_title": "Modder de Rust",
+      "ach_desc": "Parcheaste Stardew Valley con Rust puro!"
+    }
+  },
+  "config": [
+    {
+      "key": "badge_tag",
+      "label": "Custom Achievement Tag",
+      "description": "Appended into custom achievement description via {{config.badge_tag}}.",
+      "kind": "string",
+      "default": "v0.1"
+    }
+  ],
+  "xnb_patches": [
+    {
+      "asset_path": "Data/Achievements.xnb",
+      "dict_set": {
+        "900": "{{i18n.ach_title}}^{{i18n.ach_desc}} ({{config.badge_tag}})^true^-1^9"
+      }
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Unified XNA/MonoGame Portable Mod Package (.xmod.json)",
+  "description": "Portable declarative mod package for Terraria and Stardew Valley managed by xna-mod-api (pure zero-unsafe Rust).",
+  "type": "object",
+  "required": ["id", "name", "version", "author", "game"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "type": "integer", "enum": [1], "default": 1 },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+      "description": "Stable lowercase identifier (e.g. 'ter.quick-respawn' or 'sdv.custom-crops')."
+    },
+    "name": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "minLength": 1, "examples": ["1.0.0"] },
+    "author": { "type": "string", "minLength": 1 },
+    "game": { "type": "string", "enum": ["terraria", "stardew"] },
+    "description": { "type": "string" },
+    "game_version_hint": { "type": "string" },
+    "load_order": { "type": "integer", "default": 0 },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string" },
+          "min_version": { "type": "string" },
+          "optional": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    "incompatibilities": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "update_keys": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "i18n": {
+      "type": "object",
+      "description": "Built-in localization map (locale -> key -> translated string), interpolated via {{i18n.<key>}}.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": { "type": "string" }
+      }
+    },
+    "config": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "label", "kind", "default"],
+        "properties": {
+          "key": { "type": "string" },
+          "label": { "type": "string" },
+          "description": { "type": "string" },
+          "kind": { "type": "string", "enum": ["f64", "i32", "bool", "string"] },
+          "default": {},
+          "min": { "type": "number" },
+          "max": { "type": "number" },
+          "bind_const_site": { "type": "string" }
+        }
+      }
+    },
+    "keybinds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "default"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "description": { "type": "string" },
+          "default": { "type": "string" }
+        }
+      }
+    },
+    "il_patches": {
+      "type": "array",
+      "description": "Verified CIL method patches applied safely to Terraria.exe or Stardew Valley.dll.",
+      "items": {
+        "type": "object",
+        "required": ["site_name", "type_name", "method_name", "op"],
+        "properties": {
+          "site_name": { "type": "string" },
+          "type_name": { "type": "string", "examples": ["Terraria.Player", "StardewValley.Farmer"] },
+          "method_name": { "type": "string" },
+          "method_overload_index": { "type": "integer", "minimum": 0, "default": 0 },
+          "op": { "type": "object" }
+        }
+      }
+    },
+    "xnb_patches": {
+      "type": "array",
+      "description": "Layered Content-Patcher-style edits to Content/**/*.xnb assets (Dictionary<String,String> or Dictionary<Int32,String> entries, or raw replacement).",
+      "items": {
+        "type": "object",
+        "required": ["asset_path"],
+        "properties": {
+          "asset_path": { "type": "string", "examples": ["Data/Achievements.xnb", "Data/Crops.xnb"] },
+          "dict_set": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          },
+          "dict_remove": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "utf8_replace": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["find", "replace"],
+              "properties": {
+                "find": { "type": "string" },
+                "replace": { "type": "string" },
+                "expected_count": { "type": "integer", "minimum": 1, "default": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "content_files": {
+      "type": "array",
+      "description": "Additional raw files written under Content/ (e.g. JSON configs, localization files, or prebuilt assets).",
+      "items": {
+        "type": "object",
+        "required": ["relative_path"],
+        "properties": {
+          "relative_path": { "type": "string" },
+          "text_data": { "type": "string" },
+          "base64_data": { "type": "string" }
+        }
+      }
+    }
+  }
+}

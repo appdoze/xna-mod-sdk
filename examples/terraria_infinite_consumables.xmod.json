@@ -1,0 +1,36 @@
+{
+  "$schema": "../schema/xmod.schema.json",
+  "schema_version": 1,
+  "id": "ter.infinite-consumables",
+  "name": "Terraria Infinite Consumables",
+  "version": "1.0.0",
+  "author": "community",
+  "game": "terraria",
+  "description": "Prevents potions and consumable items from being depleted when used (toggleable via config).",
+  "load_order": 20,
+  "update_keys": [
+    "GitHub:appdoze/xna-mod-sdk"
+  ],
+  "config": [
+    {
+      "key": "consume_items",
+      "label": "Consume Items on Use",
+      "description": "false = infinite consumables/potions; true = vanilla consumption.",
+      "kind": "bool",
+      "default": false,
+      "bind_const_site": "ConsumeToggle"
+    }
+  ],
+  "il_patches": [
+    {
+      "site_name": "ConsumeToggle",
+      "type_name": "Terraria.Player",
+      "method_name": "CanConsumeConsumableItem",
+      "method_overload_index": 0,
+      "op": {
+        "kind": "return_bool",
+        "value": false
+      }
+    }
+  ]
+}

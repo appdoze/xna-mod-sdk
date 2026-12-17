@@ -1,0 +1,38 @@
+{
+  "$schema": "../schema/xmod.schema.json",
+  "schema_version": 1,
+  "id": "ter.quick-respawn",
+  "name": "Terraria Quick Respawn",
+  "version": "1.0.0",
+  "author": "community",
+  "game": "terraria",
+  "description": "Configurable respawn timer (in 60-FPS ticks) for Terraria. Default 60 ticks = 1 second instead of vanilla 600 ticks (10s).",
+  "load_order": 10,
+  "update_keys": [
+    "GitHub:appdoze/xna-mod-sdk"
+  ],
+  "config": [
+    {
+      "key": "respawn_ticks",
+      "label": "Respawn Delay (ticks @ 60 FPS)",
+      "description": "60 = 1 second, 180 = 3 seconds, 600 = vanilla 10 seconds.",
+      "kind": "i32",
+      "default": 60,
+      "min": 0,
+      "max": 1800,
+      "bind_const_site": "RespawnTimeTicks"
+    }
+  ],
+  "il_patches": [
+    {
+      "site_name": "RespawnTimeTicks",
+      "type_name": "Terraria.Player",
+      "method_name": "GetRespawnTime",
+      "method_overload_index": 0,
+      "op": {
+        "kind": "return_i32",
+        "value": 60
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "../schema/xmod.schema.json",
+  "schema_version": 1,
+  "id": "ter.extra-accessory-slots",
+  "name": "Terraria Extra Accessory Slots",
+  "version": "1.0.0",
+  "author": "community",
+  "game": "terraria",
+  "description": "Configurable pure-Rust CIL mod for Terraria: unlocks Demon Heart & Master Mode extra accessory slots (0..2) via verified IL patching.",
+  "load_order": 10,
+  "update_keys": [
+    "GitHub:appdoze/xna-mod-sdk"
+  ],
+  "config": [
+    {
+      "key": "extra_slots",
+      "label": "Extra Accessory Slots",
+      "description": "Number of extra accessory slots to show (0 = vanilla normal, 1 = Expert, 2 = Master).",
+      "kind": "i32",
+      "default": 2,
+      "min": 0,
+      "max": 2,
+      "bind_const_site": "ExtraSlotsReturn"
+    }
+  ],
+  "il_patches": [
+    {
+      "site_name": "ExtraSlotsReturn",
+      "type_name": "Terraria.Player",
+      "method_name": "GetAmountOfExtraAccessorySlotsToShow",
+      "method_overload_index": 0,
+      "op": {
+        "kind": "return_i32",
+        "value": 2
+      }
+    }
+  ]
+}

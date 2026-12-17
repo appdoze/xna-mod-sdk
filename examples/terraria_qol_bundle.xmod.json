@@ -1,0 +1,80 @@
+{
+  "$schema": "../schema/xmod.schema.json",
+  "schema_version": 1,
+  "id": "ter.qol-bundle",
+  "name": "Terraria QoL Bundle (No Mana Sickness + Fast Tax + Wind Immunity)",
+  "version": "1.0.0",
+  "author": "community",
+  "game": "terraria",
+  "description": "Configurable Terraria QoL pack: removes or shortens Mana Sickness, speeds up Tax Collector income interval, and disables wind pushback.",
+  "load_order": 15,
+  "update_keys": [
+    "GitHub:appdoze/xna-mod-sdk"
+  ],
+  "config": [
+    {
+      "key": "mana_sick_ticks",
+      "label": "Mana Sickness Duration (ticks)",
+      "description": "Vanilla is 300 ticks (5s). Set to 0 to eliminate Mana Sickness.",
+      "kind": "i32",
+      "default": 0,
+      "min": 0,
+      "max": 600,
+      "bind_const_site": "ManaSickDuration"
+    },
+    {
+      "key": "tax_rate_ticks",
+      "label": "Tax Collector Interval (ticks)",
+      "description": "Vanilla is 3600 ticks (60s per tax collection). Default 600 = every 10 seconds.",
+      "kind": "i32",
+      "default": 600,
+      "min": 60,
+      "max": 7200,
+      "bind_const_site": "TaxCollectorInterval"
+    },
+    {
+      "key": "wind_push_enabled",
+      "label": "Allow Wind Pushback",
+      "description": "Set false for total immunity to windy-day pushback.",
+      "kind": "bool",
+      "default": false,
+      "bind_const_site": "WindPushImmunity"
+    }
+  ],
+  "il_patches": [
+    {
+      "site_name": "ManaSickDuration",
+      "type_name": "Terraria.Player",
+      "method_name": ".cctor",
+      "method_overload_index": 0,
+      "op": {
+        "kind": "const_i32",
+        "old_value": 300,
+        "new_value": 0,
+        "occurrence": 0
+      }
+    },
+    {
+      "site_name": "TaxCollectorInterval",
+      "type_name": "Terraria.Player",
+      "method_name": ".cctor",
+      "method_overload_index": 0,
+      "op": {
+        "kind": "const_i32",
+        "old_value": 3600,
+        "new_value": 600,
+        "occurrence": 0
+      }
+    },
+    {
+      "site_name": "WindPushImmunity",
+      "type_name": "Terraria.Player",
+      "method_name": "CanBePushedByWind",
+      "method_overload_index": 0,
+      "op": {
+        "kind": "return_bool",
+        "value": false
+      }
+    }
+  ]
+}

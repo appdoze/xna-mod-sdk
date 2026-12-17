@@ -1,0 +1,82 @@
+{
+  "$schema": "../schema/xmod.schema.json",
+  "schema_version": 1,
+  "id": "sdv.speed-and-stamina",
+  "name": "Stardew Speed & Stamina Boost",
+  "version": "1.0.0",
+  "author": "community",
+  "game": "stardew",
+  "description": "Configurable pure-Rust CIL mod for Stardew Valley 1.6: boosts base walking/running speed and sets a custom Max Stamina cap.",
+  "load_order": 10,
+  "update_keys": [
+    "GitHub:appdoze/xna-mod-sdk"
+  ],
+  "config": [
+    {
+      "key": "base_speed",
+      "label": "Base Movement Speed",
+      "description": "Vanilla walking speed is 5.0. Recommended 6.5 - 8.0 for snappy movement.",
+      "kind": "f64",
+      "default": 7.0,
+      "min": 3.0,
+      "max": 15.0,
+      "bind_const_site": "WalkSpeedBase"
+    },
+    {
+      "key": "run_multiplier",
+      "label": "Sprint Scaling Constant",
+      "description": "Vanilla speed factor is 4.6. Raise together with base_speed for faster sprinting.",
+      "kind": "f64",
+      "default": 6.5,
+      "min": 2.0,
+      "max": 15.0,
+      "bind_const_site": "RunSpeedFactor"
+    },
+    {
+      "key": "max_stamina",
+      "label": "Max Stamina Cap",
+      "description": "Vanilla with all 7 Stardrops is 508. Default 750.",
+      "kind": "i32",
+      "default": 750,
+      "min": 270,
+      "max": 9999,
+      "bind_const_site": "MaxStaminaCap"
+    }
+  ],
+  "il_patches": [
+    {
+      "site_name": "RunSpeedFactor",
+      "type_name": "StardewValley.Farmer",
+      "method_name": "getMovementSpeed",
+      "method_overload_index": 0,
+      "op": {
+        "kind": "const_f32",
+        "old_value": 4.6,
+        "new_value": 6.5,
+        "occurrence": 0
+      }
+    },
+    {
+      "site_name": "WalkSpeedBase",
+      "type_name": "StardewValley.Farmer",
+      "method_name": "getMovementSpeed",
+      "method_overload_index": 0,
+      "op": {
+        "kind": "const_f32",
+        "old_value": 5.0,
+        "new_value": 7.0,
+        "occurrence": 0
+      }
+    },
+    {
+      "site_name": "MaxStaminaCap",
+      "type_name": "StardewValley.Farmer",
+      "method_name": "get_MaxStamina",
+      "method_overload_index": 0,
+      "op": {
+        "kind": "return_i32",
+        "value": 750
+      }
+    }
+  ]
+}

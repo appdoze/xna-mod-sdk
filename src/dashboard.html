@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>XNA/MonoGame Mod Manager &amp; SDK (Terraria + Stardew Valley)</title>
+  <style>
+    :root {
+      --bg: #0a0e16;
+      --card: #121926;
+      --border: #253349;
+      --text: #e6edf7;
+      --muted: #8fa3bf;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+    header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: #0f1522; }
+    header h1 { margin: 0; font-size: 18px; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: #182234; color: var(--muted); }
+    .pill.ok { color: var(--ok); border-color: rgba(34,197,94,0.4); }
+    .pill.warn { color: var(--warn); border-color: rgba(245,158,11,0.4); }
+    .pill.err { color: var(--err); border-color: rgba(239,68,68,0.4); }
+    main { max-width: 1200px; margin: 20px auto; padding: 0 20px 44px; display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .card.wide { grid-column: 1 / -1; }
+    h2 { margin: 0 0 12px; font-size: 15px; color: var(--accent); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    input, textarea, select { background: #0a101a; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-family: inherit; font-size: 13px; }
+    textarea { width: 100%; min-height: 150px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+    button { background: #1d4ed8; color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    button.sec { background: #1e293b; border: 1px solid var(--border); color: var(--text); }
+    button.danger { background: #b91c1c; }
+    button:hover { filter: brightness(1.1); }
+    pre { background: #070b12; border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-size: 12px; overflow: auto; max-height: 280px; margin: 8px 0 0; }
+    .mod-item { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; background: #0e1420; }
+    .mod-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .muted { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Unified Terraria &amp; Stardew Valley Mod SDK</h1>
+      <span class="muted">100% Pure Zero-Unsafe Rust &middot; ECMA-335 .NET CIL Patcher &middot; XNB v5 (LZX/LZ4) Engine &middot; CSRF-Protected API</span>
+    </div>
+    <div class="row" style="margin:0;">
+      <select id="active-game" onchange="refreshAll()">
+        <option value="terraria">Terraria</option>
+        <option value="stardew">Stardew Valley</option>
+      </select>
+      <span id="health-pill" class="pill">Loading...</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Installed Mods</h2>
+      <div class="row">
+        <button class="sec" onclick="refreshAll()">Refresh</button>
+        <button class="sec" onclick="reapplyAll()">Reapply / Auto-Port</button>
+        <button class="sec" onclick="backupSaves()">Backup Saves</button>
+      </div>
+      <div id="mods-list" class="muted">Loading...</div>
+    </section>
+
+    <section class="card">
+      <h2>Profiles &amp; Diagnostics</h2>
+      <div class="row">
+        <input id="profile-name" placeholder="Profile name (e.g. modded-coop)" style="flex:1;" />
+        <button onclick="saveProfile()">Save Profile</button>
+      </div>
+      <div id="profiles-list" class="muted" style="margin-bottom:10px;">Loading...</div>
+      <div class="row">
+        <button class="sec" onclick="switchProfile('vanilla')">Switch to Clean Vanilla</button>
+        <button class="sec" onclick="runDoctor()">Run Doctor</button>
+      </div>
+      <pre id="diag-out" style="display:none;"></pre>
+    </section>
+
+    <section class="card wide">
+      <h2>Verify or Install Portable <code>.xmod.json</code></h2>
+      <div class="row">
+        <input type="file" id="mod-file" accept=".json,.xmod.json" onchange="loadFile(event)" />
+        <button class="sec" onclick="verifyMod()">Verify Package</button>
+        <button class="sec" onclick="planMod()">Plan Install</button>
+        <button onclick="installMod()">Install Mod</button>
+      </div>
+      <textarea id="mod-json" placeholder="Paste or load a .xmod.json package here..."></textarea>
+      <pre id="mod-out" style="display:none;"></pre>
+    </section>
+
+    <section class="card wide">
+      <h2>.NET Assembly &amp; XNB v5 Explorer</h2>
+      <div class="row">
+        <select id="exp-kind">
+          <option value="types">.NET Types</option>
+          <option value="methods">.NET Methods</option>
+          <option value="fields">.NET Fields</option>
+          <option value="xnb">Content .xnb Files</option>
+        </select>
+        <input id="exp-filter" placeholder="Filter (e.g. Player, Farmer, Achievements)" style="flex:1;" />
+        <button class="sec" onclick="runExplore()">Search</button>
+      </div>
+      <pre id="exp-out" style="display:none;"></pre>
+    </section>
+  </main>
+
+  <script>
+    function game() { return document.getElementById('active-game').value; }
+    async function api(path, opts) {
+      const res = await fetch(path, opts);
+      const d = await res.json();
+      if (!d.ok) throw new Error(d.error || ('HTTP ' + res.status));
+      return d.data;
+    }
+    function show(id, obj) {
+      const el = document.getElementById(id);
+      el.style.display = 'block';
+      el.textContent = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2);
+    }
+    async function refreshHealth() {
+      const pill = document.getElementById('health-pill');
+      try {
+        const info = await api(`/api/assembly/info?game=${game()}`);
+        pill.className = 'pill ok';
+        pill.textContent = `${info.type_count} types · ${info.method_count} methods`;
+      } catch (e) {
+        pill.className = 'pill warn';
+        pill.textContent = e.message;
+      }
+    }
+    async function refreshMods() {
+      const box = document.getElementById('mods-list');
+      try {
+        const d = await api(`/api/mods?game=${game()}`);
+        if (!d.installed || d.installed.length === 0) {
+          box.innerHTML = `<div class="muted">No mods installed for ${game()}${d.active_profile ? ' (profile: ' + d.active_profile + ')' : ''}.</div>`;
+          return;
+        }
+        box.innerHTML = d.installed.map(m =>
+          `<div class="mod-item">
+            <div class="mod-head">
+              <div><strong>${m.name}</strong> <span class="muted">v${m.version} by ${m.author} (${m.id})</span></div>
+              <button class="danger" onclick="uninstallMod('${m.id}')">Uninstall</button>
+            </div>
+            <div class="muted">${m.description || ''} &middot; ${m.il_sites} IL site(s) &middot; ${m.xnb_assets.length} XNB(s)</div>
+          </div>`
+        ).join('');
+      } catch (e) { box.innerHTML = `<div class="pill warn">${e.message}</div>`; }
+    }
+    async function refreshProfiles() {
+      const box = document.getElementById('profiles-list');
+      try {
+        const d = await api(`/api/profiles?game=${game()}`);
+        if (!d.profiles || d.profiles.length === 0) {
+          box.innerHTML = '<span class="muted">No saved custom profiles yet.</span>';
+          return;
+        }
+        box.innerHTML = d.profiles.map(p =>
+          `<div class="row" style="margin-bottom:6px;">
+            <span class="pill ${d.active_profile === p.name ? 'ok' : ''}">${p.name} (${p.mod_count} mods)</span>
+            <button class="sec" onclick="switchProfile('${p.name}')">Switch</button>
+            <button class="danger" onclick="deleteProfile('${p.name}')">Delete</button>
+          </div>`
+        ).join('');
+      } catch (e) { box.innerHTML = `<span class="muted">${e.message}</span>`; }
+    }
+    async function uninstallMod(id) {
+      try { show('diag-out', await api(`/api/mods/uninstall?game=${game()}`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id_or_name: id }) })); await refreshAll(); }
+      catch (e) { show('diag-out', 'ERROR: ' + e.message); }
+    }
+    async function saveProfile() {
+      const name = document.getElementById('profile-name').value.trim(); if (!name) return;
+      try { show('diag-out', await api(`/api/profiles/save?game=${game()}`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name }) })); await refreshProfiles(); }
+      catch (e) { show('diag-out', 'ERROR: ' + e.message); }
+    }
+    async function switchProfile(name) {
+      try { show('diag-out', await api(`/api/profiles/switch?game=${game()}`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name }) })); await refreshAll(); }
+      catch (e) { show('diag-out', 'ERROR: ' + e.message); }
+    }
+    async function deleteProfile(name) {
+      try { show('diag-out', await api(`/api/profiles/delete?game=${game()}`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name }) })); await refreshProfiles(); }
+      catch (e) { show('diag-out', 'ERROR: ' + e.message); }
+    }
+    async function reapplyAll() {
+      try { show('diag-out', await api(`/api/reapply?game=${game()}`, { method:'POST', body:'{}' })); await refreshAll(); }
+      catch (e) { show('diag-out', 'ERROR: ' + e.message); }
+    }
+    async function backupSaves() {
+      try { show('diag-out', await api(`/api/backup-saves?game=${game()}`, { method:'POST', body:'{}' })); }
+      catch (e) { show('diag-out', 'ERROR: ' + e.message); }
+    }
+    async function runDoctor() {
+      try { show('diag-out', await api(`/api/doctor?game=${game()}`)); }
+      catch (e) { show('diag-out', 'ERROR: ' + e.message); }
+    }
+    function loadFile(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      f.text().then(t => { document.getElementById('mod-json').value = t; });
+    }
+    async function verifyMod() {
+      try { show('mod-out', await api(`/api/mods/verify?game=${game()}`, { method:'POST', headers:{'Content-Type':'application/json'}, body: document.getElementById('mod-json').value })); }
+      catch (e) { show('mod-out', 'ERROR: ' + e.message); }
+    }
+    async function planMod() {
+      try {
+        const plan = await api('/api/mods/plan?game=' + game(), {
+          method:'POST', headers:{'Content-Type':'application/json'}, body:document.getElementById('mod-json').value
+        });
+        show('mod-out', (plan.can_install ? 'Ready to install' : 'Blocked — ' + plan.blocking_error)
+          + '\n\n' + JSON.stringify(plan, null, 2));
+      } catch (e) { show('mod-out', e.message); }
+    }
+    async function installMod() {
+      try { show('mod-out', await api(`/api/mods/install?game=${game()}`, { method:'POST', headers:{'Content-Type':'application/json'}, body: document.getElementById('mod-json').value })); await refreshAll(); }
+      catch (e) { show('mod-out', 'ERROR: ' + e.message); }
+    }
+    async function runExplore() {
+      const k = document.getElementById('exp-kind').value;
+      const f = encodeURIComponent(document.getElementById('exp-filter').value);
+      try {
+        const url = k === 'xnb'
+          ? `/api/xnb/list?game=${game()}&filter=${f}&limit=50`
+          : `/api/assembly/symbols?game=${game()}&kind=${k}&filter=${f}&limit=50`;
+        show('exp-out', await api(url));
+      } catch (e) { show('exp-out', 'ERROR: ' + e.message); }
+    }
+    async function refreshAll() { await Promise.all([refreshHealth(), refreshMods(), refreshProfiles()]); }
+    refreshAll();
+  </script>
+</body>
+</html>
